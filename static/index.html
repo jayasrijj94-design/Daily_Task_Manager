@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Task Manager</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true"></div>
+
+  <main class="app">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+          </div>
+          <div>
+            <h1>Daily Task Manager</h1>
+            <p id="current-date" class="date-text"></p>
+          </div>
+        </div>
+        <div id="progress-badge" class="progress-badge" aria-live="polite">0 / 0</div>
+      </div>
+
+      <div class="progress-section" aria-label="Daily task progress">
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-container">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-meta">
+          <p id="progress-text" class="progress-text">Loading tasks...</p>
+          <p id="overdue-pill" class="overdue-pill" hidden></p>
+        </div>
+      </div>
+    </header>
+
+    <section class="task-input-section" aria-label="Add a new task">
+      <form id="task-form" class="task-form" novalidate>
+        <div class="input-main-row">
+          <label for="task-input" class="sr-only">New task</label>
+          <input
+            type="text"
+            id="task-input"
+            class="task-input"
+            placeholder="What do you need to do today?"
+            maxlength="200"
+            autocomplete="off"
+            aria-describedby="input-error"
+          >
+          <button type="submit" class="btn-add" id="add-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Add</span>
+          </button>
+        </div>
+
+        <div class="input-options-row">
+          <label class="field-chip" for="task-priority">
+            <span>Priority</span>
+            <select id="task-priority" aria-label="Task priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+
+          <label class="field-chip" for="task-category">
+            <span>Category</span>
+            <select id="task-category" aria-label="Task category">
+              <option value="General">General</option>
+              <option value="Work">Work</option>
+              <option value="Personal">Personal</option>
+              <option value="Study">Study</option>
+              <option value="Health">Health</option>
+              <option value="Errands">Errands</option>
+            </select>
+          </label>
+
+          <label class="field-chip field-chip-date" for="task-due-date">
+            <span>Due</span>
+            <input type="date" id="task-due-date" aria-label="Task due date">
+          </label>
+        </div>
+      </form>
+      <p id="input-error" class="input-error" role="alert" aria-live="polite"></p>
+    </section>
+
+    <section class="scope-bar" aria-label="Date scope and search">
+      <div class="scope-toggle" role="group" aria-label="View scope">
+        <button type="button" class="scope-btn active" data-scope="today">Today</button>
+        <button type="button" class="scope-btn" data-scope="all">All Days</button>
+        <label class="scope-date-wrap" title="Pick a specific date">
+          <span class="sr-only">Filter by specific date</span>
+          <input type="date" id="filter-date" class="scope-date-input" aria-label="Filter tasks by date">
+        </label>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="search" id="search-input" class="search-input" placeholder="Search tasks..." aria-label="Search tasks">
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Task filters">
+      <div class="filters" role="tablist" aria-label="Filter tasks">
+        <button type="button" class="filter-btn active" data-filter="all" role="tab" aria-selected="true">
+          All <span class="count" id="count-all">0</span>
+        </button>
+        <button type="button" class="filter-btn" data-filter="active" role="tab" aria-selected="false">
+          Active <span class="count" id="count-active">0</span>
+        </button>
+        <button type="button" class="filter-btn" data-filter="completed" role="tab" aria-selected="false">
+          Done <span class="count" id="count-completed">0</span>
+        </button>
+      </div>
+
+      <div class="toolbar-right">
+        <select id="filter-priority" class="mini-select" aria-label="Filter by priority">
+          <option value="">All priorities</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <button type="button" id="clear-completed-btn" class="clear-btn" hidden>
+          Clear done
+        </button>
+      </div>
+    </section>
+
+    <section class="task-list-section" aria-label="Task list">
+      <ul id="task-list" class="task-list"></ul>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="10" y="6" width="28" height="36" rx="5"></rect>
+            <line x1="17" y1="17" x2="31" y2="17"></line>
+            <line x1="17" y1="24" x2="31" y2="24"></line>
+            <line x1="17" y1="31" x2="25" y2="31"></line>
+          </svg>
+        </div>
+        <p id="empty-title" class="empty-title">Your list is clear</p>
+        <p id="empty-subtitle" class="empty-subtitle">Add your first task above to get started.</p>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <div class="footer-status">
+        <span class="storage-indicator" id="connection-dot" aria-hidden="true"></span>
+        <span id="connection-label">Connected to Python FastAPI + SQLite</span>
+      </div>
+      <a href="/docs" class="api-link" target="_blank" rel="noopener noreferrer">API Docs</a>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
